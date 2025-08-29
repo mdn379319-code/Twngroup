@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src='//libtl.com/sdk.js' data-zone='9776224' data-sdk='show_9776224'></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Auto MoneTag Ads Reward System</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #000000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      text-align: center;
+      background: #1a1a1a;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+      width: 320px;
+      border: 1px solid #333;
+    }
+    .container h1 {
+      font-size: 20px;
+      color: #FFD700;
+      margin-bottom: 10px;
+      text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+    }
+    .developer {
+      font-size: 12px;
+      background-color: #4CAF50;
+      padding: 5px 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      display: inline-block;
+      cursor: pointer;
+      color: white;
+    }
+    .stats { margin: 10px 0; }
+    .stats p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #FFD700;
+    }
+    .progress-circle {
+      width: 80px;
+      height: 80px;
+      border: 4px solid #FFD700;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 10px auto;
+    }
+    .progress-circle span {
+      font-size: 18px;
+      font-weight: bold;
+      color: #FFD700;
+    }
+    .buttons button {
+      width: 90%;
+      margin: 5px 0;
+      padding: 10px;
+      font-size: 14px;
+      border: none;
+      border-radius: 5px;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    #watch-ad-btn { background: #FFD700; }
+    #watch-video-btn { background: #FF0000; color: white; }
+    #auto-ad-btn { background: #4CAF50; color: white; }
+    #stop-auto-btn { background: #FF6347; color: white; }
+    .buttons button:nth-child(5) {
+      background: linear-gradient(45deg, #FFD700, #4CAF50);
+      color: white;
+    }
+    .buttons button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+    }
+    .withdraw-section {
+      margin-top: 20px;
+      display: none;
+      padding: 20px;
+      background-color: #1a1a1a;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+      border: 1px solid #333;
+    }
+    .withdraw-section h3 { color: #FFD700; }
+    #video-container { display: none; margin-top: 15px; }
+    #referral-link {
+      width: 100%;
+      text-align: center;
+      margin-top: 10px;
+      background: #333;
+      color: #FFD700;
+      border: 1px solid #FFD700;
+      padding: 5px;
+      border-radius: 5px;
+    }
+    #copy-btn {
+      background:#4CAF50; color:white; padding:8px; border:none;
+      border-radius:5px; margin-top:5px; cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Auto MoneTag Ads</h1>
+    <div class="developer">Developer by TWN_GROUP</div>
+
+    <div class="user-info">
+      <p>Welcome, <span id="user-name">Guest</span></p>
+    </div>
+
+    <div class="stats">
+      <p>Watched Ads: <span id="watched-ads">0</span></p>
+      <p>Earned Points: <span id="earned-points">0.00</span></p>
+      <p>Your Referral Link:</p>
+      <input type="text" id="referral-link" readonly>
+      <button id="copy-btn" onclick="copyReferral()">Copy & Share</button>
+      <p>Referral Count: <span id="referral-count">0</span></p>
+    </div>
+
+    <div class="progress-circle">
+      <span id="ads-progress">0%</span>
+    </div>
+
+    <div class="buttons">
+      <button id="watch-ad-btn" onclick="watchAd()">Watch Ad</button>
+      <button id="watch-video-btn" onclick="watchVideo()">💰 YouTube Video Watch</button>
+      <button id="join-chaneel-btn" onclick="joinChannel()">💰 Telegram Channel Join</button>
+      <button onclick="showWithdrawForm()">Withdrawal Request</button>
+    </div>
+
+    <div id="video-container">
+      <iframe width="280" height="158" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <p style="color:#FFD700; font-size:12px;">Watch full video to earn 1 point</p>
+    </div>
+
+    <div id="withdraw-section" class="withdraw-section">
+      <h3>Withdrawal</h3>
+      <input type="number" id="withdraw-amount" placeholder="Enter points to withdraw" min="5">
+      <select id="payment-method">
+        <option value="Bkash">Bkash</option>
+        <option value="Nagad">Nagad</option>
+        <option value="Manual">Manual Withdraw</option>
+      </select>
+      <input type="text" id="withdraw-phone" placeholder="Enter phone number">
+      <button onclick="withdrawPoints()">Withdraw</button>
+      <p id="withdraw-status"></p>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const adScript = document.createElement('script');
+      adScript.async = true;
+      adScript.src = 'https://' + ['js','onclckmn','com'].join('.') + '/static/onclicka.js';
+      adScript.setAttribute('data-admpid', '310679');
+      document.head.appendChild(adScript);
+    })();
+  </script>
+
+  <script>
+    // ====== CONFIG ======
+    const MIN_WITHDRAW_POINTS = 150;
+    const ADMIN_USER_ID = "5278571675";
+    const BOT_TOKEN = "8379846177:AAElYn17hwWsvKA1gWHOSgIt82YL5aPZfo0"; // ← এখানে তোমার বট টোকেন বসাও
+    const YOUTUBE_VIDEOS = ["","",""];
+
+    // ====== STATE ======
+    let watchedAdsCount = 0;
+    let earnedPoints = 0.00;
+    let autoAdInterval;
+    let currentVideo = null;
+    let referralCount = 0;
+
+    // ===== Telegram Mini App User Info =====
+    const tg = window.Telegram.WebApp;
+    let telegramUserName = "Guest";
+
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const user = tg.initDataUnsafe.user;
+      telegramUserName = user.username ? ("@" + user.username) : (user.first_name || "Guest");
+    }
+    document.getElementById("user-name").textContent = telegramUserName;
+
+    // ===== Load my saved stats =====
+    if (localStorage.getItem('watchedAdsCount')) {
+      watchedAdsCount = parseInt(localStorage.getItem('watchedAdsCount')) || 0;
+    }
+    if (localStorage.getItem('earnedPoints')) {
+      earnedPoints = parseFloat(localStorage.getItem('earnedPoints')) || 0;
+    }
+
+    // ===== Merge external referral bank into my points (one-time consume) =====
+    // When someone else joins with ?ref=MY_USERNAME, their browser credits me into earnedPoints_<MY_USERNAME>.
+    (function mergeReferralBank(){
+      const BANK_KEY = "earnedPoints_" + telegramUserName;
+      const bank = parseFloat(localStorage.getItem(BANK_KEY)) || 0;
+      if (bank > 0) {
+        earnedPoints += bank;
+        localStorage.removeItem(BANK_KEY); // prevent double-add
+        console.log(`✅ Merged referral bank: +${bank} points for ${telegramUserName}`);
+      }
+    })();
+
+    // ===== Build & show my referral link (Fixed: uses this page URL with ?ref=) =====
+    const myReferralLink =
+      window.location.origin + window.location.pathname + "?ref=" + encodeURIComponent(telegramUserName);
+    document.getElementById("referral-link").value = myReferralLink;
+
+    function copyReferral(){
+      const copyText = document.getElementById("referral-link");
+      copyText.select();
+      copyText.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(copyText.value);
+      
+    }
+
+    // ===== Grant referral bonus to referrer (runs on the JOINER's device) =====
+    // Example open: https://your-domain/app.html?ref=@ReferrerUser
+    (function handleReferral(){
+      const params = new URLSearchParams(window.location.search);
+      const refId = params.get("ref");
+
+      // Only if link has ref AND I am not self-referring
+      if (refId && refId !== telegramUserName) {
+        // Prevent the same joiner granting multiple times on the same device
+        const JOINER_FLAG = "referred_by_" + telegramUserName;
+        if (!localStorage.getItem(JOINER_FLAG)) {
+          // Credit 5 points to the referrer's "external bank"
+          const REF_BANK_KEY = "earnedPoints_" + refId;
+          const currentBank = parseFloat(localStorage.getItem(REF_BANK_KEY)) || 0;
+          localStorage.setItem(REF_BANK_KEY, (currentBank + 5).toString());
+
+          // Increment referrer's referral count
+          const COUNT_KEY = "referralCount_" + refId;
+          const currentCount = parseInt(localStorage.getItem(COUNT_KEY)) || 0;
+          localStorage.setItem(COUNT_KEY, (currentCount + 1).toString());
+
+          // Set flag so this joiner can't grant again from same device
+          localStorage.setItem(JOINER_FLAG, "yes");
+
+          alert(`🎉 Thanks for joining via ${refId}! Referrer got +5 bonus.`);
+          console.log(`✅ Granted +5 to ${refId} (by ${telegramUserName})`);
+        }
+      }
+    })();
+
+    // ===== UI refresh =====
+    function updateStats() {
+      document.getElementById('watched-ads').textContent = watchedAdsCount;
+      document.getElementById('earned-points').textContent = earnedPoints.toFixed(2);
+
+      // Show my referral count
+      const COUNT_KEY_ME = "referralCount_" + telegramUserName;
+      referralCount = parseInt(localStorage.getItem(COUNT_KEY_ME)) || 0;
+      document.getElementById("referral-count").textContent = referralCount;
+
+      // Persist my own counters
+      localStorage.setItem('watchedAdsCount', watchedAdsCount.toString());
+      localStorage.setItem('earnedPoints', earnedPoints.toFixed(2));
+    }
+
+    // ===== Ads =====
+    function watchAd() {
+      if (typeof show_9776224 === 'function') {
+        show_9776224().then(() => {
+          watchedAdsCount++;
+          earnedPoints += 0.20;
+          updateStats();
+          updateProgressCircle();
+        });
+      }
+    }
+
+    // ===== Video =====
+    function watchVideo() {
+      const videoContainer = document.getElementById('video-container');
+      const iframe = videoContainer.querySelector('iframe');
+      const randomVideo = YOUTUBE_VIDEOS[Math.floor(Math.random() * YOUTUBE_VIDEOS.length)];
+      iframe.src = randomVideo + "?autoplay=1";
+      videoContainer.style.display = 'block';
+      currentVideo = { url: randomVideo, startTime: Date.now(), watched: false };
+
+      const videoCheckInterval = setInterval(() => {
+        if (currentVideo && !currentVideo.watched) {
+          const timeWatched = (Date.now() - currentVideo.startTime) / 1000;
+          if (timeWatched >= 120) {
+            currentVideo.watched = true;
+            earnedPoints += 1.00;
+            updateStats();
+            alert('You earned 1 point for watching the full video!');
+            clearInterval(videoCheckInterval);
+          }
+        } else {
+          clearInterval(videoCheckInterval);
+        }
+      }, 1000);
+    }
+
+    // ===== Withdraw =====
+    function showWithdrawForm() {
+      document.getElementById('withdraw-section').style.display = 'block';
+      document.getElementById('video-container').style.display = 'none';
+    }
+
+    function withdrawPoints() {
+      const amount = parseFloat(document.getElementById('withdraw-amount').value);
+      const method = document.getElementById('payment-method').value;
+      const phone = document.getElementById('withdraw-phone').value;
+
+      if (isNaN(amount) || amount < MIN_WITHDRAW_POINTS) {
+        document.getElementById('withdraw-status').textContent =
+          `Minimum withdrawal amount is ${MIN_WITHDRAW_POINTS} points.`;
+        return;
+      }
+      if (amount > earnedPoints) {
+        document.getElementById('withdraw-status').textContent =
+          `Insufficient balance. You have ${earnedPoints.toFixed(2)} points.`;
+        return;
+      }
+
+      earnedPoints -= amount;
+      updateStats();
+
+      const msg =
+        `🟡 *Withdraw Request* 🟡\n` +
+        `👤 User: ${telegramUserName}\n` +
+        `💰 Points: ${amount}\n` +
+        `📱 Method: ${method}\n` +
+        `📞 Number: ${phone}\n` +
+        `🕒 Time: ${new Date().toLocaleString()}`;
+      sendTelegram(msg);
+
+      document.getElementById('withdraw-status').textContent = '✅ Withdrawal request sent successfully!';
+      document.getElementById('withdraw-amount').value = '';
+      document.getElementById('withdraw-phone').value = '';
+    }
+
+    // ===== Progress =====
+    function updateProgressCircle() {
+      const percentage = Math.min((watchedAdsCount / 10) * 100, 100);
+      document.getElementById('ads-progress').textContent = `${Math.floor(percentage)}%`;
+    }
+
+    // ===== Telegram send =====
+    function sendTelegram(message) {
+      const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: ADMIN_USER_ID,
+          text: message,
+          parse_mode: "Markdown"
+        })
+      })
+      .then(res => res.json())
+      .then(data => console.log("Message sent to Telegram", data))
+      .catch(err => console.error("Telegram Error:", err));
+    }
+
+    // ===== Channel =====
+    function joinChannel() {
+      window.open("https://t.me/web3income7", "_blank");
+    }
+
+    // Initial paint
+    updateStats();
+    updateProgressCircle();
+  </script>
+</body>
+</html>
